@@ -2,7 +2,7 @@
 
 ## 0–2 min: start and orient
 
-In one terminal run `.\run.ps1`; in a second run `npm run dev`. Open `http://127.0.0.1:5173`. Create a vegetarian Bengaluru profile with `peanut` as an allergen. Introduce the FastAPI backend, React/Vite front end, seeded dataset and shared guarded service functions.
+In one terminal run `& .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload`; in a second run `$env:Path = 'C:\Program Files\nodejs;' + $env:Path; npm.cmd run dev`. Open `http://127.0.0.1:5173`. Create a vegetarian Bengaluru profile with `peanut` as an allergen. Introduce the FastAPI backend, React/Vite front end, seeded dataset and shared guarded service functions.
 
 ## 2–6 min: safe discovery and cart
 
@@ -26,4 +26,4 @@ Run `.\.venv\Scripts\python.exe scripts\eval.py`. Show task success rate, violat
 
 ## 18–20 min: discuss tradeoffs honestly
 
-The ID lives in backend code/state so the client cannot forge it; it is process-local and invalidated by restart, so production needs durable transactional storage. Genie asks when intent is incomplete, but free-form edits are limited and it does not use an LLM. Show an actual failing eval case, point to the exact behavior, and describe the next fix. Do not claim a hosted deployment, DB, official MCP SDK, LLM streaming, or unrun metrics.
+The ID lives in backend code/state so the client cannot forge it; it is process-local and invalidated by restart, so production needs durable transactional storage. Genie asks when intent is incomplete, but free-form edits are limited and it does not use an LLM. Show an actual failing eval case, point to the exact behavior, and describe the next fix. Do not claim a hosted deployment, database, or LLM streaming unless you add and verify them.

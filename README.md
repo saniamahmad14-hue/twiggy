@@ -14,10 +14,10 @@ $env:Path = 'C:\Program Files\nodejs;' + $env:Path
 npm.cmd install
 ```
 
-In terminal 1, start FastAPI:
+In terminal 1, start FastAPI directly (this avoids PowerShell script execution-policy restrictions):
 
 ```powershell
-.\run.ps1
+& .\.venv\Scripts\python.exe -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload
 ```
 
 In terminal 2, start the React app:
@@ -26,6 +26,8 @@ In terminal 2, start the React app:
 $env:Path = 'C:\Program Files\nodejs;' + $env:Path
 npm.cmd run dev
 ```
+
+If you prefer the helper script, run it with a process-scoped bypass: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\run.ps1`. This does not change the machine's execution policy.
 
 Open [http://127.0.0.1:5173](http://127.0.0.1:5173). API docs are at [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs), health at `/health`, and MCP at `http://127.0.0.1:8000/mcp`. State is currently in memory and resets when FastAPI restarts.
 
