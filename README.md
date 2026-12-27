@@ -2,6 +2,10 @@
 
 Twiggy Genie is a local full-stack food-ordering prototype with a FastAPI commerce API and MCP endpoint, plus a React/Vite web chat. It loads the supplied 120 restaurants, 3,000 dishes and sample intents from `1797832421911-twiggy_genie_v1\twiggy_genie_v1`.
 
+## Public deployment (Render)
+
+The repository includes a Render Blueprint and Dockerfile for one public service that serves the web UI, API, and MCP endpoint from the same origin. In Render, create a new Blueprint Instance from this repository and select the free plan. After the deploy succeeds, open the assigned `https://<service-name>.onrender.com/` URL; the MCP endpoint is `/mcp` and health is `/health`. Render's free service may sleep while idle and can take time to wake; it does not guarantee uninterrupted uptime. Application users, carts, orders, and tokens are in memory and reset when the service restarts.
+
 ## Run locally (Windows)
 
 Python 3.12 and Node.js LTS are installed on the development machine. Create the project-local Python environment and install dependencies once:

@@ -14,6 +14,7 @@ from typing import Any
 
 from fastapi import Depends, FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 from mcp.server.auth.middleware.auth_context import get_access_token
 from mcp.server.auth.provider import AccessToken
@@ -691,3 +692,7 @@ def chat(body: ChatBody, user: dict[str, Any] = Depends(current_user)) -> dict[s
 
 
 app.mount("/mcp", mcp.streamable_http_app())
+
+frontend_dir = ROOT / "dist"
+if frontend_dir.is_dir():
+    app.mount("/", StaticFiles(directory=str(frontend_dir), html=True), name="frontend")
