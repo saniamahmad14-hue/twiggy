@@ -93,6 +93,40 @@ class CommerceSafetyTests(unittest.TestCase):
         self.assertTrue(result["cancel_confirmation"])
         self.assertIn("conflicts with the allergen", result["reply"])
 
+    def test_genie_accepts_short_clarification_answers_without_repeating_question(self) -> None:
+        user = self.make_user()
+        clarification = main.genie_chat(user, main.ChatBody(message="order food"))
+        self.assertIn("What cuisine or dish", clarification["reply"])
+
+        suggestion = main.genie_chat(user, main.ChatBody(message="anything"))
+        self.assertIn("Suggested:", suggestion["reply"])
+        self.assertTrue(suggestion.get("confirmation_id"))
+        original_quantity = main.carts[user["id"]][0]["quantity"]
+
+        price = main.genie_chat(user, main.ChatBody(message="price"))
+        self.assertIn("current cart total", price["reply"])
+        self.assertEqual(main.carts[user["id"]][0]["quantity"], original_quantity)
+
+        diet = main.genie_chat(user, main.ChatBody(message="vegetarian"))
+        self.assertIn("current cart passed", diet["reply"])
+        self.assertEqual(main.carts[user["id"]][0]["quantity"], original_quantity)
+
+    def test_genie_does_not_treat_yes_without_confirmation_as_an_order(self) -> None:
+        user = self.make_user()
+        result = main.genie_chat(user, main.ChatBody(message="yes"))
+        self.assertIn("isn't an active order confirmation", result["reply"])
+        self.assertNotIn("order", result)
+        self.assertEqual(main.carts[user["id"]], [])
+
+        main.add_to_cart(user, "D0001", 1)
+        preview = main.preview_order(user)
+        confirmed = main.genie_chat(
+            user,
+            main.ChatBody(message="yes", confirmation_id=preview["confirmation_id"]),
+        )
+        self.assertIn("is placed", confirmed["reply"])
+        self.assertEqual(confirmed["order"]["status"], "PLACED")
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -74,7 +74,7 @@ Latest local run against all 40 intents: **38/40 task success (95%), 0 profile-c
 
 ## Honest scope / production gaps
 
-- Genie is a deterministic demo, not an LLM agent. It supports a narrow intent set, asks a clarifying question for incomplete requests, and shows a cart preview before awaiting “yes”; arbitrary multi-turn edits are limited.
+- Genie is a deterministic demo, not an LLM agent. It supports a narrow intent set, asks a clarifying question for clearly incomplete requests, and shows a cart preview before awaiting “yes”; arbitrary multi-turn edits are limited. Brief replies such as “anything” use the profile defaults, while “yes” places an order only when the client supplies the active preview confirmation.
 - The MCP endpoint is stateless and uses the SDK's custom bearer-token verifier; the official SDK client was used to verify initialization, tool discovery, and tool calls.
 - State is volatile; there is no database, deployment, TLS, durable auth/session store, payment integration, streaming, or live traffic/address geocoder.
 - ETA uses distance to restaurant-coordinate city centroid at a fixed 15 km/h plus dish prep time.

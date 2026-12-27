@@ -516,9 +516,34 @@ def order_cancel(order_id: str, user: dict[str, Any] = Depends(current_user)) ->
 
 def genie_chat(user: dict[str, Any], body: ChatBody) -> dict[str, Any]:
     text = body.message.strip()
-    if re.fullmatch(r"(yes|yep|confirm|place order)", text, re.I) and body.confirmation_id:
+    if re.fullmatch(r"(yes|yep|confirm|place order)", text, re.I):
+        if not body.confirmation_id:
+            return {
+                "reply": "There isn't an active order confirmation. Tell me what you'd like, and I'll show you a cart preview first.",
+                "trace": [],
+            }
         order = place_order(user, body.confirmation_id)
         return {"reply": f"Order {order['order_id']} is placed.", "order": order, "trace": ["place_order"]}
+    if re.fullmatch(r"(price|how much|what does it cost)", text, re.I) and carts[user["id"]]:
+        cart = cart_view(user)
+        return {
+            "reply": f"Your current cart total is INR {cart['total']}. Review the cart and reply yes to place it.",
+            "cart": cart,
+            "trace": ["view_cart"],
+        }
+    if re.fullmatch(r"(vegetarian|veg)", text, re.I) and carts[user["id"]]:
+        cart = cart_view(user)
+        diet_label = {
+            "veg": "vegetarian",
+            "jain": "Jain",
+            "eggetarian": "eggetarian",
+            "nonveg": "non-vegetarian",
+        }[user["profile"]["diet"]]
+        return {
+            "reply": f"Your profile is {diet_label}; the current cart passed its diet and allergen checks. The total is INR {cart['total']}.",
+            "cart": cart,
+            "trace": ["view_cart"],
+        }
     if re.search(r"\b(make it two|make it 2)\b", text, re.I):
         if not carts[user["id"]]:
             return {"reply": "What dish would you like me to make two of?", "trace": []}
@@ -535,7 +560,7 @@ def genie_chat(user: dict[str, Any], body: ChatBody) -> dict[str, Any]:
         }
     elif re.search(r"\b(swap|replace|less spicy)\b", text, re.I):
         return {"reply": "Which item should I swap, and what spice level would you prefer?", "trace": []}
-    elif len(text) < 12 or re.fullmatch(r"(something nice|food|order food)", text, re.I):
+    elif re.fullmatch(r"(something nice|food|order food|something to eat|recommend something)", text, re.I):
         return {"reply": "What cuisine or dish would you like, and do you have a price or delivery-time limit?", "trace": []}
 
     extras = []
