@@ -17,6 +17,8 @@ const api = async (path, token, options = {}) => {
 };
 
 function App() {
+  const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname);
+  const mcpEndpoint = `${window.location.origin}/mcp`;
   const [diet, setDiet] = useState("veg");
   const [city, setCity] = useState("Bengaluru");
   const [allergens, setAllergens] = useState("");
@@ -88,7 +90,7 @@ function App() {
 
   return (
     <>
-      <header className="top"><div className="brand"><span className="logo">t</span><div><b>Twiggy Genie</b><small>Safe ordering, your way</small></div></div><span className="online"><i /> Local demo</span></header>
+      <header className="top"><div className="brand"><span className="logo">t</span><div><b>Twiggy Genie</b><small>Safe ordering, your way</small></div></div><span className="online"><i /> {isLocal ? "Local demo" : "Live demo"}</span></header>
       <main className="layout">
         <section className="main-panel">
           <div className="panel-title"><div><h2>Your profile</h2><p>Diet, city and allergies are enforced by the API.</p></div><span className="shield">● Safety checks on</span></div>
@@ -119,7 +121,7 @@ function App() {
             {confirmationId && <button className="confirm" onClick={confirm} disabled={busy}>Yes, place this order</button>}
           </>}
           <div className="privacy"><span>◈</span><div><b>Your profile stays yours</b><p>Every token has its own cart and orders.</p></div></div>
-          <div className="integration"><b>MCP endpoint</b><code>http://localhost:8000/mcp</code></div>
+          <div className="integration"><b>MCP endpoint</b><code>{mcpEndpoint}</code></div>
         </aside>
       </main>
     </>
